@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=7ba4a0c2-3fb2-4131-84af-714563a029fe
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pista Pista">
+<title>PISTA PISTA CALC</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="logo-pista-pista.png">
+<link rel="apple-touch-icon" href="logo-pista-pista.png">
+<style>
+  :root{
+    --bg:#000;
+    --surface:#0d0d0d;
+    --line:#222;
+    --line-strong:#333;
+    --text:#f5f5f5;
+    --muted:#8a8a8a;
+    --accent:#fff;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px 16px 40px;-webkit-font-smoothing:antialiased}
+  .top{display:flex;align-items:center;margin:0 0 28px}
+  .logo{width:52px;height:52px;display:block;flex:none}
+  .card{max-width:420px;margin:auto}
+  h1{font-size:26px;font-weight:700;letter-spacing:.04em;margin:0 0 6px}
+  label{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:22px;color:var(--muted)}
+  input[type=number]{width:100%;padding:12px 0;font-size:22px;font-family:inherit;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;margin-top:4px;outline:none;transition:border-color .15s}
+  input[type=number]:focus{border-bottom-color:var(--accent)}
+  input[type=number]::placeholder{color:#444}
+  .res{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:6px;font-size:18px;font-weight:600;color:var(--text);letter-spacing:normal;text-transform:none}
+  .venta{background:var(--accent);color:#000;border-color:var(--accent);font-size:28px;font-weight:700;padding:16px}
+  .info{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+  .info > :first-child{margin-top:0}
+  .info h2{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted);margin:26px 0 4px;text-transform:uppercase;padding-top:20px;border-top:1px solid var(--line)}
+  .total{font-size:20px}
+  .envio{margin-top:22px}
+  .envio-titulo{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted);display:block}
+  .opciones{display:flex;gap:10px;margin-top:8px}
+  .opciones label{flex:1;margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px solid var(--line-strong);border-radius:10px;font-size:15px;font-weight:600;letter-spacing:.08em;color:var(--muted);cursor:pointer;transition:all .15s}
+  .opciones label:has(input:checked){border-color:var(--accent);color:var(--text)}
+  .opciones input{width:auto;margin:0;accent-color:#fff}
+  small{color:var(--muted);display:block;margin-top:6px;min-height:1em;font-size:12px;font-weight:400;letter-spacing:normal;text-transform:none}
+  .aviso{color:#ff6b6b;font-weight:600}
+  .btn{display:block;width:100%;margin-top:14px;padding:12px;border:1px solid var(--line-strong);border-radius:10px;background:transparent;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:center;cursor:pointer;transition:border-color .15s}
+  .btn:hover,.btn:focus-visible{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo-pista-pista.png" alt="Pista Pista Sports Shop" width="52" height="52">
+</header>
+
+<div class="card">
+  <h1>PISTA PISTA CALC</h1>
+
+  <label>PRECIO EN DÓLARES (USD)
+    <input id="precio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+  </label>
+
+  <label>DESCUENTO (%)
+    <input id="desc" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0">
+  </label>
+
+  <div class="envio">
+    <span class="envio-titulo">ENVÍO?</span>
+    <div class="opciones">
+      <label><input type="radio" name="envio" value="si" checked> SÍ</label>
+      <label><input type="radio" name="envio" value="no"> NO</label>
+    </div>
+  </div>
+
+  <label>VALOR VENTA (COP)
+    <div class="res venta" id="valorVenta">$0</div>
+  </label>
+
+  <div class="info">
+    <label>TRM del día (COP por USD)
+      <div class="res" id="trmValor">Cargando...</div>
+      <small id="avisoTrm"></small>
+    </label>
+
+    <h2>Información</h2>
+
+    <label>SUBTOTAL (USD, con descuento + 7% impuesto)
+      <div class="res" id="subtotal">0.00</div>
+    </label>
+
+    <button class="btn" id="btnReintentar">Consultar TRM otra vez</button>
+
+    <label>TOTAL (COP, sin costo fijo)
+      <div class="res total" id="total">$0</div>
+    </label>
+  </div>
+</div>
+
+<script>
+const IMPUESTO = 0.07;
+const COSTO_CON_ENVIO_COP = 190000; // SÍ tiene envío
+const COSTO_SIN_ENVIO_COP = 150000; // NO tiene envío
+const HORA_ACTUALIZACION = 7; // 7:00 a.m. hora de Colombia
+const URL_TRM = "https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=10";
+
+const $ = id => document.getElementById(id);
+let trmActual = null;
+
+function hoyColombia() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+}
+
+function horaColombia() {
+  const h = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false }).format(new Date());
+  return parseInt(h, 10) % 24;
+}
+
+function formatoCOP(n) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+}
+
+function leerTRMGuardada() {
+  return JSON.parse(localStorage.getItem('trmAuto') || 'null');
+}
+
+// Pide la TRM vigente de hoy (la más reciente con fecha <= hoy)
+async function pedirTRM(hoy) {
+  const resp = await fetch(URL_TRM);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const filas = await resp.json();
+  if (!filas.length) throw new Error('Sin datos');
+
+  const claves = Object.keys(filas[0]);
+  const kValor = claves.find(k => /valor|trm/i.test(k));
+  const kFecha = claves.find(k => /desde/i.test(k)) || claves.find(k => /vigencia|fecha/i.test(k));
+
+  let fila = filas[0];
+  if (kFecha) {
+    const ordenadas = [...filas].sort((a, b) => String(b[kFecha]).localeCompare(String(a[kFecha])));
+    fila = ordenadas.find(f => String(f[kFecha]).slice(0, 10) <= hoy) || ordenadas[0];
+  }
+
+  const valor = parseFloat(fila[kValor]);
+  if (isNaN(valor)) throw new Error('Valor inválido');
+
+  return {
+    valor: valor,
+    vigencia: kFecha ? String(fila[kFecha]).slice(0, 10) : '',
+    fechaConsulta: hoy
+  };
+}
+
+async function actualizarTRM(forzar = false) {
+  const hoy = hoyColombia();
+  const g = leerTRMGuardada();
+
+  // Ya se consultó hoy: no volver a consultar
+  if (!forzar && g && g.fechaConsulta === hoy) {
+    mostrarTRM(g, '');
+    return;
+  }
+
+  // Antes de las 7:00 a.m.: mostrar la última guardada
+  if (!forzar && g && horaColombia() < HORA_ACTUALIZACION) {
+    mostrarTRM(g, ' Se actualizará hoy después de las 7:00 a.m.');
+    return;
+  }
+
+  try {
+    const nuevo = await pedirTRM(hoy);
+    localStorage.setItem('trmAuto', JSON.stringify(nuevo));
+    mostrarTRM(nuevo, '');
+  } catch (e) {
+    if (g) {
+      mostrarTRM(g, ' No se pudo consultar hoy; se usa la última TRM guardada.');
+    } else {
+      trmActual = null;
+      $('trmValor').textContent = 'No disponible';
+      $('avisoTrm').className = 'aviso';
+      $('avisoTrm').textContent = 'No se pudo consultar la TRM. Revisa tu conexión y toca "Consultar TRM otra vez".';
+      calcular();
+    }
+  }
+}
+
+function mostrarTRM(d, extra) {
+  trmActual = d.valor;
+  $('trmValor').textContent = d.valor.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('avisoTrm').className = '';
+  $('avisoTrm').textContent = 'TRM vigente desde ' + d.vigencia + ' (consultada el ' + d.fechaConsulta + ').' + extra;
+  calcular();
+}
+
+function conEnvio() {
+  return document.querySelector('input[name="envio"]:checked').value === 'si';
+}
+
+function calcular() {
+  const precio = parseFloat($('precio').value) || 0;
+  const desc = parseFloat($('desc').value) || 0;
+
+  const conDescuento = precio * (1 - desc / 100);
+  const subtotal = conDescuento * (1 + IMPUESTO);
+  $('subtotal').textContent = subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  if (trmActual !== null) {
+    const total = subtotal * trmActual;
+    const costoFijo = conEnvio() ? COSTO_CON_ENVIO_COP : COSTO_SIN_ENVIO_COP;
+    $('total').textContent = formatoCOP(total);
+    $('valorVenta').textContent = formatoCOP(total + costoFijo);
+  } else {
+    $('total').textContent = '$0';
+    $('valorVenta').textContent = '$0';
+  }
+}
+
+$('precio').addEventListener('input', calcular);
+$('desc').addEventListener('input', calcular);
+document.querySelectorAll('input[name="envio"]').forEach(r => r.addEventListener('change', calcular));
+$('btnReintentar').addEventListener('click', () => actualizarTRM(true));
+
+actualizarTRM();
+calcular();
+</script>
+</body>
+</html><script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b1b22b46f0babc6ca66498a" data-netlify-site-id="7ba4a0c2-3fb2-4131-84af-714563a029fe" data-agent-runner-id="6b1b22327537b61170399d8f"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="7ba4a0c2-3fb2-4131-84af-714563a029fe" data-app-host="app.netlify.com" data-account-tier="free"></script>
